@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillBridge – Prove your skills. Build your future.</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const FIELDS=[
+{n:"Software Development",i:"💻",t:"Build a small to-do list app (any language) and explain how you would test it."},
+{n:"Healthcare",i:"🩺",t:"Describe the steps for safe patient handover and a hand-hygiene routine."},
+{n:"Construction",i:"🏗️",t:"Read a simple floor plan and list the materials needed for a 3m wall."},
+{n:"Teaching",i:"📚",t:"Plan a 20-minute lesson on fractions with one activity and one check for understanding."},
+{n:"Business and Accounting",i:"📊",t:"Record 10 sample transactions and produce a simple profit and loss summary."},
+{n:"Electrical and Mechanical",i:"🔧",t:"Diagnose a sample circuit fault and describe your safety checks."}];
+const COURSES=[
+{id:1,t:"Foundations of Web Development",p:"Open Learning Hub",d:"8 weeks",s:["Software Development"],k:["HTML","CSS","JavaScript"],x:"Learn the core tools used by junior developers and build a portfolio project."},
+{id:2,t:"Nursing Bridging Program",p:"Care Academy",d:"12 weeks",s:["Healthcare"],k:["Patient care","Local regulations","Clinical English"],x:"Close gaps between your previous training and local nursing standards."},
+{id:3,t:"Building Codes and Site Safety",p:"BuildRight Institute",d:"6 weeks",s:["Construction"],k:["Safety","Codes","Blueprints"],x:"Understand local building codes and workplace safety requirements."},
+{id:4,t:"Teaching in a New Education System",p:"EduPath Center",d:"10 weeks",s:["Teaching"],k:["Curriculum","Classroom management","Assessment"],x:"Adapt your classroom experience to a new curriculum and school culture."},
+{id:5,t:"Accounting Standards Update",p:"FinSkills Online",d:"8 weeks",s:["Business and Accounting"],k:["IFRS","Bookkeeping","Spreadsheets"],x:"Refresh your accounting knowledge with current international standards."},
+{id:6,t:"Technical Trades Re-certification Prep",p:"TradeBridge",d:"9 weeks",s:["Electrical and Mechanical"],k:["Wiring","Maintenance","Safety"],x:"Prepare for local trade exams with practical workshops."}];
+const FUND=[
+{t:"Assessment Fee Support",a:"Up to $150",f:"Skills assessment fees",x:"Helps cover practical assessment costs for eligible applicants."},
+{t:"Bridging Course Scholarship",a:"Up to $800",f:"Bridging courses",x:"Partial tuition support for approved bridging programs."},
+{t:"Re-certification Grant",a:"Up to $500",f:"Re-certification",x:"Contributes to exam and registration fees for licensed professions."},
+{t:"Professional Training Fund",a:"Up to $300",f:"Professional training",x:"Supports short professional courses, tools, or study materials."}];
+const ST=["Not Submitted","Under Review","Assessment Required","Bridging Course Recommended","Completed"];
+const SC=["bg-slate-200 text-slate-800","bg-blue-100 text-blue-900","bg-amber-100 text-amber-900","bg-purple-100 text-purple-900","bg-green-100 text-green-900"];
+const AS=["Requested","Scheduled","Completed"];
+const D0={user:null,profile:{name:"",country:"",edu:"",work:"",skills:"",langs:"",docs:""},assess:[],quals:[],act:[],enr:[]};
+const load=()=>{try{return {...D0,...JSON.parse(localStorage.getItem("skillbridge")||"{}")}}catch(e){return D0}};
+const Card=({children,c=""})=><div className={"bg-white rounded-2xl border border-slate-200 shadow-sm p-5 "+c}>{children}</div>;
+const Btn=({children,v="p",...r})=><button {...r} className={"px-5 py-3 rounded-xl font-semibold text-base focus:outline-none focus:ring-4 focus:ring-teal-300 "+(v==="p"?"bg-teal-700 text-white hover:bg-teal-800":"bg-white border-2 border-teal-700 text-teal-800 hover:bg-teal-50")+" "+(r.className||"")}>{children}</button>;
+const Inp=({l,...r})=><label className="block mb-4"><span className="block text-sm font-semibold mb-1">{l}</span><input {...r} className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-base focus:border-teal-700 focus:outline-none"/></label>;
+const Tx=({l,...r})=><label className="block mb-4"><span className="block text-sm font-semibold mb-1">{l}</span><textarea rows="3" {...r} className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-base focus:border-teal-700 focus:outline-none"/></label>;
+const Demo=()=><div className="bg-slate-100 border border-slate-200 text-slate-700 rounded-xl p-3 text-sm mb-5">ℹ️ SkillBridge does not officially verify qualifications, issue certificates, or guarantee funding.</div>;
+const H=({t,s})=><div className="mb-5"><h1 className="text-2xl md:text-3xl font-bold">{t}</h1>{s&&<p className="text-slate-600 mt-1">{s}</p>}</div>;
+
+function Landing({go}){return <div>
+<section className="bg-gradient-to-br from-teal-800 to-slate-900 text-white rounded-3xl p-8 md:p-14 mb-8">
+<p className="text-teal-200 font-semibold mb-2">SDG 4 · Quality Education &nbsp; SDG 8 · Decent Work</p>
+<h1 className="text-4xl md:text-6xl font-extrabold leading-tight">Your skills are real.<br/>Let’s help you prove them.</h1>
+<p className="mt-5 text-lg md:text-xl text-slate-100 max-w-2xl">SkillBridge helps refugees and displaced people build a skills profile, request practical assessments, track credential recognition and find bridging courses and support.</p>
+<div className="flex flex-wrap gap-3 mt-8"><Btn onClick={()=>go("profile")} className="!bg-white !text-teal-900">Get Started</Btn><Btn v="s" onClick={()=>go("assess")} className="!bg-transparent !text-white !border-white hover:!bg-white/10">Explore Skills</Btn></div></section>
+<div className="grid md:grid-cols-2 gap-5 mb-8"><Card><h2 className="font-bold text-xl mb-2">😔 The problem</h2><ul className="list-disc ml-5 space-y-1 text-slate-700"><li>Certificates and documents are lost</li><li>Foreign qualifications are not recognized</li><li>Practical skills have no formal proof</li><li>Assessment and re-certification are unaffordable</li></ul></Card>
+<Card><h2 className="font-bold text-xl mb-2">🌉 The solution</h2><ul className="list-disc ml-5 space-y-1 text-slate-700"><li>Show what you can do, even without papers</li><li>Practical skills assessments</li><li>A clear recognition tracker</li><li>Bridging courses and funding leads</li></ul></Card></div>
+<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">{[["120M+","people forcibly displaced worldwide (approx.)"],["6","professional fields covered"],["5","steps in the recognition tracker"],["0","cost to try the prototype"]].map(([a,b])=><Card key={a} c="text-center"><div className="text-3xl font-extrabold text-teal-700">{a}</div><div className="text-sm text-slate-600 mt-1">{b}</div></Card>)}</div>
+<Demo/></div>}
+
+function Auth({s,set,go}){const [m,setM]=useState("register");const [f,setF]=useState({name:"",email:"",role:"Refugee / Skills Applicant"});
+const sub=e=>{e.preventDefault();const nm=f.name||"Guest";set({...s,user:{name:nm,email:f.email,role:f.role},profile:{...s.profile,name:s.profile.name||nm},act:["Signed in as "+f.role,...s.act]});go("dash")};
+return <div className="max-w-md mx-auto"><Card><div className="flex gap-2 mb-5">{["register","login"].map(x=><button key={x} onClick={()=>setM(x)} className={"flex-1 py-2 rounded-lg font-semibold "+(m===x?"bg-teal-700 text-white":"bg-slate-100")}>{x==="register"?"Register":"Log in"}</button>)}</div>
+<form onSubmit={sub}>{m==="register"&&<Inp l="Full name" value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="e.g. Amina Yusuf"/>}
+<Inp l="Email" type="email" value={f.email} onChange={e=>setF({...f,email:e.target.value})} placeholder="you@example.com"/>
+<Inp l="Password" type="password" placeholder="Your password"/>
+<label className="block mb-5"><span className="block text-sm font-semibold mb-1">I am a…</span><select value={f.role} onChange={e=>setF({...f,role:e.target.value})} className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-base"><option>Refugee / Skills Applicant</option><option>Employer</option><option>Training Provider</option></select></label>
+<Btn type="submit" className="w-full">{m==="register"?"Create account":"Log in"}</Btn></form>
+<p className="text-xs text-slate-500 mt-4">Your information stays in your browser on this device.</p></Card></div>}
+
+function Profile({s,set}){const p=s.profile;const up=(k,v)=>set({...s,profile:{...p,[k]:v}});const [ok,setOk]=useState(false);
+return <div className="max-w-2xl"><H t="My Skills Profile" s="No certificates? No problem. Describe what you know and can do."/>
+<Card><Inp l="Full name" value={p.name} onChange={e=>up("name",e.target.value)}/><Inp l="Country of origin (optional)" value={p.country} onChange={e=>up("country",e.target.value)}/>
+<Tx l="Education history" value={p.edu} onChange={e=>up("edu",e.target.value)} placeholder="Schools, universities, training…"/>
+<Tx l="Work experience" value={p.work} onChange={e=>up("work",e.target.value)} placeholder="Jobs, apprenticeships, self-taught work…"/>
+<Inp l="Professional skills (comma separated)" value={p.skills} onChange={e=>up("skills",e.target.value)} placeholder="Welding, Excel, First aid"/>
+<Inp l="Languages" value={p.langs} onChange={e=>up("langs",e.target.value)} placeholder="Arabic, English, French"/>
+<Tx l="Certificates or documents, if available" value={p.docs} onChange={e=>up("docs",e.target.value)} placeholder="List what you have. Leave empty if you have none."/>
+<Btn onClick={()=>{set({...s,act:["Updated skills profile",...s.act]});setOk(true);setTimeout(()=>setOk(false),2000)}}>Save profile</Btn>{ok&&<span className="ml-3 text-green-700 font-semibold">✓ Saved</span>}</Card></div>}
+
+function Assess({s,set}){const [sel,setSel]=useState(0);const f=FIELDS[sel];const mine=s.assess.find(a=>a.field===f.n);
+const req=()=>set({...s,assess:[...s.assess,{field:f.n,st:0}],act:["Requested assessment: "+f.n,...s.act]});
+const adv=n=>set({...s,assess:s.assess.map(a=>a.field===n?{...a,st:Math.min(a.st+1,2)}:a),act:["Assessment progressed: "+n,...s.act]});
+return <div><H t="Skills Assessment" s="Choose a field, view a sample practical task, and request an assessment."/><Demo/>
+<div className="grid md:grid-cols-3 gap-3 mb-6">{FIELDS.map((x,i)=><button key={x.n} onClick={()=>setSel(i)} className={"text-left p-4 rounded-2xl border-2 "+(i===sel?"border-teal-700 bg-teal-50":"border-slate-200 bg-white hover:border-teal-400")}><div className="text-2xl">{x.i}</div><div className="font-semibold">{x.n}</div></button>)}</div>
+<Card><h2 className="text-xl font-bold">{f.i} {f.n}</h2><p className="mt-3 text-sm font-semibold text-slate-500">SAMPLE PRACTICAL TASK</p><p className="bg-slate-50 rounded-xl p-4 mt-1">{f.t}</p>
+<div className="mt-4">{mine?<div className="flex flex-wrap items-center gap-3"><span className="px-3 py-1 rounded-full bg-blue-100 text-blue-900 font-semibold">Status: {AS[mine.st]}</span>{mine.st<2&&<Btn v="s" onClick={()=>adv(f.n)}>Update status</Btn>}</div>:<Btn onClick={req}>Request assessment</Btn>}</div></Card></div>}
+
+function Tracker({s,set}){const [f,setF]=useState({t:"",c:"",d:"Available"});
+const add=e=>{e.preventDefault();if(!f.t)return;set({...s,quals:[...s.quals,{id:Date.now(),...f,st:0}],act:["Added qualification: "+f.t,...s.act]});setF({t:"",c:"",d:"Available"})};
+const adv=q=>set({...s,quals:s.quals.map(x=>x.id===q.id?{...x,st:Math.min(x.st+1,4)}:x),act:[(q.st===0?"Submitted recognition request: ":"Status updated: ")+q.t,...s.act]});
+const del=q=>set({...s,quals:s.quals.filter(x=>x.id!==q.id)});
+return <div><H t="Credential Recognition Tracker" s="Add qualifications and follow each step toward recognition."/><Demo/>
+<Card c="mb-6"><form onSubmit={add} className="grid md:grid-cols-4 gap-3 items-end"><Inp l="Qualification" value={f.t} onChange={e=>setF({...f,t:e.target.value})} placeholder="BSc Nursing"/><Inp l="Issued in (country)" value={f.c} onChange={e=>setF({...f,c:e.target.value})}/>
+<label className="block mb-4"><span className="block text-sm font-semibold mb-1">Documents</span><select value={f.d} onChange={e=>setF({...f,d:e.target.value})} className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-base"><option>Available</option><option>Missing</option></select></label><Btn type="submit" className="mb-4">Add</Btn></form></Card>
+{s.quals.length===0&&<Card c="text-center text-slate-600">No qualifications yet. Add your first one above.</Card>}
+<div className="space-y-4">{s.quals.map(q=><Card key={q.id}><div className="flex flex-wrap justify-between gap-2"><div><h3 className="font-bold text-lg">{q.t}</h3><p className="text-sm text-slate-600">{q.c||"Country not set"} · Documents: <b className={q.d==="Missing"?"text-red-700":"text-green-700"}>{q.d}</b></p></div><span className={"self-start px-3 py-1 rounded-full text-sm font-semibold "+SC[q.st]}>{ST[q.st]}</span></div>
+<div className="h-3 bg-slate-100 rounded-full mt-4 overflow-hidden"><div className="h-full bg-teal-600" style={{width:(q.st/4*100)+"%"}}/></div>
+<div className="flex flex-wrap gap-2 mt-4">{q.st<4&&<Btn onClick={()=>adv(q)}>{q.st===0?"Submit request":"Update status"}</Btn>}<Btn v="s" onClick={()=>del(q)}>Remove</Btn></div>
+{q.d==="Missing"&&<p className="text-sm mt-3 text-slate-600">💡 Missing documents? A practical skills assessment can help show what you know.</p>}</Card>)}</div></div>}
+
+function Courses({s,set}){const tog=c=>{const e=s.enr.includes(c.id);set({...s,enr:e?s.enr.filter(i=>i!==c.id):[...s.enr,c.id],act:[(e?"Left interest list: ":"Showed interest in: ")+c.t,...s.act]})};
+return <div><H t="Bridging Courses" s="Courses that help fill gaps between your experience and local requirements."/><Demo/>
+<div className="grid md:grid-cols-2 gap-5">{COURSES.map(c=><Card key={c.id}><div className="text-sm font-semibold text-teal-700">{c.s[0]}</div><h3 className="font-bold text-lg">{c.t}</h3><p className="text-sm text-slate-600">{c.p} · ⏱ {c.d}</p><p className="mt-2 text-slate-700">{c.x}</p>
+<div className="flex flex-wrap gap-2 mt-3">{c.k.map(k=><span key={k} className="px-2 py-1 bg-slate-100 rounded-lg text-xs font-medium">{k}</span>)}</div>
+<Btn onClick={()=>tog(c)} v={s.enr.includes(c.id)?"s":"p"} className="mt-4">{s.enr.includes(c.id)?"✓ Interested (tap to undo)":"Enroll"}</Btn></Card>)}</div></div>}
+
+function Funding(){return <div><H t="Support and Funding" s="Sample opportunities showing how funding could be surfaced."/><Demo/>
+<div className="grid md:grid-cols-2 gap-5">{FUND.map(f=><Card key={f.t}><span className="px-2 py-1 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold">OPPORTUNITY</span><h3 className="font-bold text-lg mt-2">{f.t}</h3><p className="text-teal-700 font-bold">{f.a} <span className="text-slate-500 font-normal text-sm">(sample amount)</span></p><p className="text-sm text-slate-600">For: {f.f}</p><p className="mt-2 text-slate-700">{f.x}</p><p className="text-xs text-slate-500 mt-3">Funding is not guaranteed. Eligibility and availability would vary.</p></Card>)}</div></div>}
+
+function Dash({s,go}){const p=s.profile;const keys=["name","country","edu","work","skills","langs","docs"];const pct=Math.round(keys.filter(k=>p[k].trim()).length/7*100);
+const sk=p.skills.split(",").filter(x=>x.trim()).length;const cnt=ST.map((_,i)=>s.quals.filter(q=>q.st===i).length);const mx=Math.max(1,...cnt);
+const rec=COURSES.filter(c=>s.assess.some(a=>a.field===c.s[0])||c.k.some(k=>p.skills.toLowerCase().includes(k.toLowerCase()))).slice(0,3);const recs=rec.length?rec:COURSES.slice(0,3);
+const done=s.quals.length?Math.round(s.quals.reduce((a,q)=>a+q.st,0)/(s.quals.length*4)*100):0;
+return <div><H t={"Welcome, "+(p.name.trim()||"friend")+" 👋"} s="Your skills and progress at a glance"/>
+<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">{[["Profile complete",pct+"%","profile"],["Skills listed",sk,"profile"],["Assessment requests",s.assess.length,"assess"],["Recognition progress",done+"%","tracker"]].map(([a,b,g])=><button key={a} onClick={()=>go(g)} className="text-left"><Card><div className="text-3xl font-extrabold text-teal-700">{b}</div><div className="text-sm text-slate-600">{a}</div></Card></button>)}</div>
+<Card c="mb-6"><div className="flex justify-between text-sm font-semibold mb-1"><span>Profile completion</span><span>{pct}%</span></div><div className="h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-teal-600" style={{width:pct+"%"}}/></div></Card>
+<div className="grid md:grid-cols-2 gap-5 mb-6"><Card><h2 className="font-bold mb-3">Credential status</h2>{ST.map((n,i)=><div key={n} className="flex items-center gap-2 mb-2 text-xs"><span className="w-32 shrink-0">{n}</span><div className="flex-1 bg-slate-100 rounded h-4"><div className="bg-teal-600 h-4 rounded" style={{width:(cnt[i]/mx*100)+"%"}}/></div><b>{cnt[i]}</b></div>)}</Card>
+<Card><h2 className="font-bold mb-3">Recent activity</h2>{s.act.length?<ul className="space-y-2 text-sm">{s.act.slice(0,6).map((a,i)=><li key={i}>• {a}</li>)}</ul>:<p className="text-sm text-slate-600">No activity yet. Start with your profile.</p>}</Card></div>
+<h2 className="font-bold text-xl mb-3">Recommended bridging courses</h2><div className="grid md:grid-cols-3 gap-4">{recs.map(c=><Card key={c.id}><h3 className="font-bold">{c.t}</h3><p className="text-sm text-slate-600">{c.p} · {c.d}</p><Btn v="s" onClick={()=>go("courses")} className="mt-3 !py-2 text-sm">Learn more</Btn></Card>)}</div></div>}
+
+function App(){const [s,setS]=useState(load);const [pg,setPg]=useState("landing");
+useEffect(()=>{try{localStorage.setItem("skillbridge",JSON.stringify(s))}catch(e){}},[s]);
+const go=p=>{setPg(p);window.scrollTo(0,0)};
+const nav=[["dash","🏠","Dashboard"],["profile","👤","Profile"],["assess","🎯","Assessments"],["tracker","📋","Tracker"],["courses","🎓","Courses"],["funding","💰","Funding"]];
+const P=pg;
+return <div><header className="bg-white border-b border-slate-200 sticky top-0 z-10"><div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+<button onClick={()=>go("landing")} className="text-xl font-extrabold text-teal-800">🌉 SkillBridge</button>
+<Btn className="!py-2 text-sm" onClick={()=>go("dash")}>My Dashboard</Btn></div>
+<nav className="max-w-6xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto">{nav.map(([k,i,l])=><button key={k} onClick={()=>go(k)} className={"whitespace-nowrap px-3 py-2 rounded-lg text-sm font-semibold "+(P===k?"bg-teal-700 text-white":"hover:bg-slate-100")}>{i} {l}</button>)}</nav></header>
+<main className="max-w-6xl mx-auto px-4 py-6">
+{P==="landing"&&<Landing go={go}/>}{P==="auth"&&<Auth s={s} set={setS} go={go}/>}{P==="dash"&&<Dash s={s} go={go}/>}{P==="profile"&&<Profile s={s} set={setS}/>}{P==="assess"&&<Assess s={s} set={setS}/>}{P==="tracker"&&<Tracker s={s} set={setS}/>}{P==="courses"&&<Courses s={s} set={setS}/>}{P==="funding"&&<Funding/>}</main>
+<footer className="text-center text-xs text-slate-500 pb-8 px-4">SkillBridge hackathon prototype · SDG 4 &amp; SDG 8 · No official verification, certificates, or funding guarantees.</footer></div>}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
